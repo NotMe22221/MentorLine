@@ -41,7 +41,7 @@ but not proven on real infrastructure yet.
 |---|---|---|
 | Public repo on GitHub, GitLab or Bitbucket with all source, assets and instructions | DONE | <https://github.com/NotMe22221/MentorLine> (public, pushed 2026-12-17). Re-run [PUBLIC_REPO_CHECKLIST.md](PUBLIC_REPO_CHECKLIST.md) before each later push |
 | Open-source license file, detected and shown in the repo's About section | DONE | [LICENSE](../LICENSE) is MIT; GitHub detects it as "MIT License" |
-| Text description of features and functionality | **YOU** | Draft from the README intro; describe only tested behaviour |
+| Text description of features and functionality | **YOU** | Draft in [DEVPOST_DESCRIPTION.md](DEVPOST_DESCRIPTION.md). Trim it to what the real calls show, then paste it into the form |
 | Demo video under 3 minutes, public on YouTube, showing the project working on its intended device | **YOU** | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) (90 s, opens with a live correction on a real call). Not recorded |
 | No third-party trademarks, copyrighted music or material without permission in the video | **YOU** | Use no music or royalty-free music you have rights to. Don't show other products' logos |
 | Include the phone number used in the project | **YOU** | Add it to the submission form once bought and tested |

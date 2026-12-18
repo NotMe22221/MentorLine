@@ -142,6 +142,7 @@ fallback (`fallbacks: "default"`). Other current ids: `claude-sonnet-5-5`, `clau
 - [docs/REAL_CALL_TEST_CHECKLIST.md](docs/REAL_CALL_TEST_CHECKLIST.md): first real calls, step by step
 - [docs/PUBLIC_REPO_CHECKLIST.md](docs/PUBLIC_REPO_CHECKLIST.md): before making the repo public
 - [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md): 90-second demo video draft
+- [docs/DEVPOST_DESCRIPTION.md](docs/DEVPOST_DESCRIPTION.md): Devpost project description draft
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): optional architecture write-up for the submission
 - [AI_USE_LOG.md](AI_USE_LOG.md): how AI was used to build this
 
