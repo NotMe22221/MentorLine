@@ -23,6 +23,8 @@
   const nameInput = document.getElementById("mentor-name");
   const simNote = document.getElementById("sim-note");
   const tickets = new Map();
+  const fresh = new Map(); // code -> time it arrived live, for a brief highlight
+  const baseTitle = document.title;
   const URG = { high: 0, medium: 1, low: 2 };
   const ST = { open: 0, claimed: 1, resolved: 2, cancelled: 3 };
 
@@ -67,10 +69,18 @@
       .filter((t) => t.status === "open" || t.status === "claimed")
       .sort((a, b) => ST[a.status] - ST[b.status] || URG[a.urgency] - URG[b.urgency] || a.createdAt.localeCompare(b.createdAt));
     simNote.hidden = ![...tickets.values()].some((t) => t.source === "simulated");
+    const waiting = rows.filter((t) => t.status === "open");
+    document.getElementById("n-waiting").textContent = String(waiting.length);
+    document.getElementById("n-high").textContent = String(waiting.filter((t) => t.urgency === "high").length);
+    document.getElementById("n-claimed").textContent = String(rows.length - waiting.length);
+    const oldest = waiting.reduce((m, t) => (!m || t.createdAt < m ? t.createdAt : m), "");
+    document.getElementById("oldest").textContent = oldest ? age(oldest).replace(" ago", "") : "–";
+    // The waiting count in the tab title, so a mentor sees new requests from another tab.
+    document.title = waiting.length ? "(" + waiting.length + ") " + baseTitle : baseTitle;
     tbody.replaceChildren();
     emptyEl.hidden = rows.length > 0;
     for (const t of rows) {
-      const tr = el("tr");
+      const tr = el("tr", (t.urgency === "high" && t.status === "open" ? "row-high " : "") + (Date.now() - (fresh.get(t.code) || 0) < 6000 ? "fresh" : ""));
       tr.appendChild(el("td", "code", t.code));
       tr.appendChild(el("td", "", String(t.tableNo)));
       tr.appendChild(el("td", "", t.issue));
@@ -106,7 +116,12 @@
   function stream() {
     const es = new EventSource("/mentor/api/stream");
     es.addEventListener("open", () => { statusEl.textContent = "live"; statusEl.className = "status live"; });
-    es.addEventListener("ticket", (ev) => { const t = JSON.parse(ev.data); tickets.set(t.code, t); render(); });
+    es.addEventListener("ticket", (ev) => {
+      const t = JSON.parse(ev.data);
+      if (!tickets.has(t.code)) fresh.set(t.code, Date.now());
+      tickets.set(t.code, t);
+      render();
+    });
     es.addEventListener("error", () => { statusEl.textContent = "reconnecting…"; statusEl.className = "status"; });
   }
 

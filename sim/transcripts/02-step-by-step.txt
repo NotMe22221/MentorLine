@@ -4,7 +4,7 @@ expect: what do you need help with
 caller: We need help deploying our Node app to a server, the build fails
 expect: how urgent
 caller: kind of urgent but we can keep working
-expect: urgency: medium
+expect: medium urgency
 caller: yep send it
 expect: ticket code
 expect-ticket: 1

@@ -41,6 +41,7 @@ const QUEUE_PAGE = page(`<header><h1>MentorLine · Help queue</h1><span id="stat
 <input id="mentor-name" placeholder="Your name" maxlength="40" aria-label="Your name">
 <button id="logout">Sign out</button></header>
 <main>
+<div class="summary" id="summary" aria-live="polite"><span><b id="n-waiting">0</b> waiting</span><span class="hi"><b id="n-high">0</b> high urgency</span><span><b id="n-claimed">0</b> claimed</span><span>longest wait <b id="oldest">–</b></span></div>
 <p class="note" id="sim-note" hidden>Development mode: tickets marked SIMULATED come from the local transcript simulator, not from phone calls. Production never shows them.</p>
 <table><thead><tr><th>Code</th><th>Table</th><th>Issue</th><th>Urgency</th><th>Source</th><th>Age</th><th>Status</th><th></th></tr></thead>
 <tbody id="tickets"></tbody></table>

@@ -30,7 +30,7 @@ but not proven on real infrastructure yet.
 |---|---|---|
 | Real-time interactive Voice AI agent using ConversationRelay (or Agent Connect / Media Streams / SIP) | DONE in code · UNVERIFIED live | [src/twilio/twiml.ts](../src/twilio/twiml.ts) returns `<Connect><ConversationRelay>`; [src/twilio/relay.ts](../src/twilio/relay.ts) speaks the documented protocol. Tested with a fake Twilio client only |
 | Track 1: voice-first agent / phone hotline connecting an AI orchestrator to a Twilio number | DONE in code · UNVERIFIED live | Claude adapter [src/nlu/claudeNlu.ts](../src/nlu/claudeNlu.ts) (never called live yet) + call logic [src/call/session.ts](../src/call/session.ts) |
-| Installs and runs consistently on its intended platform | DONE locally · UNVERIFIED hosted | `npm ci`, `npm run build`, `npm test` (91 tests), `npm start` all pass locally; production build also ran a signed local end-to-end call. Not yet run on a public host |
+| Installs and runs consistently on its intended platform | DONE locally · UNVERIFIED hosted | `npm ci`, `npm run build`, `npm test` (94 tests), `npm start` all pass locally; production build also ran a signed local end-to-end call. Not yet run on a public host |
 | Functions as shown in the video and described in the text | **YOU** | Record the video from a real working call; describe only what works ([VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)) |
 | **A phone number to dial** (or an outbound-call trigger) | **YOU** · UNVERIFIED | No number bought yet. MentorLine is inbound-only by design (no outbound trigger exists) |
 | Authorized to use third-party SDKs/APIs | **YOU** | Twilio (Terms of Service, AI/ML addendum), Anthropic API (your Console account terms), npm packages (all open-source, listed in `package-lock.json`) |
@@ -62,7 +62,7 @@ but not proven on real infrastructure yet.
 
 ## Checks run for this review (2026-12-17)
 
-- `npm run build`, `npx tsc -p tsconfig.test.json`, `npm test` (91 passed), `npm run sim` (9 scripts passed).
+- `npm run build`, `npx tsc -p tsconfig.test.json`, `npm test` (94 passed), `npm run sim` (9 scripts passed).
 - Built server with `NODE_ENV=production` on a fresh database: queue empty at start; unsigned voice webhook
   → 403; signed webhook → ConversationRelay TwiML; signed WebSocket call with a live correction → one
   **phone** ticket; claim and resolve worked; a simulator ticket written to the same database stayed hidden;

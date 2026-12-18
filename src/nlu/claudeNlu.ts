@@ -89,6 +89,15 @@ export function buildUserMessage(utterance: string, ctx: NluContext): string {
   });
 }
 
+/** Whole-utterance replies simple enough to answer without Claude. */
+export const FAST_PATH_REPLY =
+  /^(yes|yeah|yep|yup|sure|correct|right|ok|okay|that's right|that's correct|yes please|yes that's right|no|nope|no thanks|cancel|cancel it|never mind|nevermind|repeat that|say that again|goodbye|bye|that's all|keep it|keep that one|new one|create a new one)( please| thanks| thank you)?$/;
+
+export function isFastPathReply(utterance: string): boolean {
+  const plain = utterance.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ").trim();
+  return FAST_PATH_REPLY.test(plain);
+}
+
 export class ClaudeNlu implements Nlu {
   private readonly client: ClaudeClientLike;
 
@@ -98,6 +107,12 @@ export class ClaudeNlu implements Nlu {
   }
 
   async interpret(utterance: string, ctx: NluContext): Promise<NluResult> {
+    // Latency: a bare "yes", "no" or "cancel" needs no model call. Anything with more in it goes to Claude.
+    if (isFastPathReply(utterance)) {
+      const local = interpretLocally(utterance, ctx);
+      const hasField = local.tableNo !== null || local.issue !== null || local.urgency !== null;
+      if (local.intent !== "unclear" && local.intent !== "provide_info" && !hasField) return { ...local, fastPath: true };
+    }
     try {
       const label = await this.label(utterance, ctx);
       return this.toResult(label, ctx);

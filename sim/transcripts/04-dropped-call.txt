@@ -1,5 +1,5 @@
 # The line drops while the caller is hearing the read-back: no ticket.
 caller: we're at table 3 and our React build is broken, no rush
-expect: should i send this
+expect: should i send that
 !drop
 expect-ticket: none

@@ -48,7 +48,7 @@ It also handles the messy parts of a real phone call:
 - **Storage:** SQLite via Node's built-in `node:sqlite`. A uniqueness rule in the database guarantees one ticket per call.
 - **Mentor view:** server-sent events for the live queue, a strict content security policy, and no inline scripts.
 - **Transcript simulator:** the same call logic runs from scripted conversations, so we could test corrections, interruptions, cancellations and dropped calls without a phone. Simulated tickets are labelled and never shown in the production queue.
-- **91 automated tests**, including a fake Twilio client that signs its requests and speaks the documented WebSocket messages.
+- **94 automated tests**, including a fake Twilio client that signs its requests and speaks the documented WebSocket messages.
 
 ### Security and privacy
 - Twilio's signature is checked on the voice webhook, the end-of-call callback, and the WebSocket handshake before it opens.

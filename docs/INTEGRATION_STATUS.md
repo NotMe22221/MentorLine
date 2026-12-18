@@ -1,7 +1,7 @@
 # Integration status
 
 Last updated 2026-12-17. "Tested locally" means automated tests in this repo pass on Node 24
-(`npm test`: 91 tests). Nothing below has touched a real Twilio account, a real phone line or the live
+(`npm test`: 94 tests). Nothing below has touched a real Twilio account, a real phone line or the live
 Claude API.
 
 | Integration | Status | What is verified | What is not |

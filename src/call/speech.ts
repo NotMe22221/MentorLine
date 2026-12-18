@@ -13,10 +13,33 @@ export const GREETING =
 
 export const SIMULATED_BANNER = "[SIMULATED CALL: local transcript simulator, no phone and no Twilio involved]";
 
-const URGENCY_WORDS: Record<Urgency, string> = { low: "low", medium: "medium", high: "high" };
+const URGENCY_WORDS: Record<Urgency, string> = { low: "Low urgency", medium: "Medium urgency", high: "High urgency" };
 
-export function readBack(s: RequestSlots, prefix = "Here's what I have:"): string {
-  return `${prefix} table ${s.tableNo}. Issue: ${s.issue}. Urgency: ${URGENCY_WORDS[s.urgency ?? "medium"]}. Should I send this to the mentors? Say yes, or tell me what to change.`;
+// Caller's words, said back to them: "our webhook" -> "your webhook". Case-sensitive, whole words only,
+// so acronyms such as "API" or "US" are left alone.
+const TO_CALLER: Array<[RegExp, string]> = [
+  [/\bwe're\b/g, "you're"], [/\bWe're\b/g, "You're"], [/\bI'm\b/g, "you're"],
+  [/\bwe are\b/g, "you are"], [/\bWe are\b/g, "You are"], [/\bI am\b/g, "you are"],
+  [/\bwe've\b/g, "you've"], [/\bI've\b/g, "you've"], [/\bours\b/g, "yours"], [/\bmine\b/g, "yours"],
+  [/\bour\b/g, "your"], [/\bOur\b/g, "Your"], [/\bmy\b/g, "your"], [/\bMy\b/g, "Your"],
+  [/\bwe\b/g, "you"], [/\bWe\b/g, "You"], [/\bus\b/g, "you"], [/\bI\b/g, "you"], [/\bme\b/g, "you"],
+];
+
+/** The issue as MentorLine says it back: second person, one sentence, capitalised. */
+export function issueForCaller(issue: string): string {
+  let t = issue.trim().replace(/[.!?,;:\s]+$/, "");
+  for (const [re, to] of TO_CALLER) t = t.replace(re, to);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/**
+ * The read-back. Short sentences, because text-to-speech pauses at each full stop, which makes the
+ * three details easy to hear on a phone. The "say yes, or tell me what to change" hint is only given
+ * the first time.
+ */
+export function readBack(s: RequestSlots, lead = "Here's what I have.", hint = true): string {
+  const tail = hint ? " Say yes, or tell me what to change." : "";
+  return `${lead} Table ${s.tableNo}. ${issueForCaller(s.issue ?? "")}. ${URGENCY_WORDS[s.urgency ?? "medium"]}. Should I send that to the mentors?${tail}`;
 }
 
 export function nextQuestion(s: RequestSlots): string {

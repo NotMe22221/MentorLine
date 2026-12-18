@@ -215,7 +215,7 @@ export class CallSession {
       }
       return this.say(`${SAY.notCaught} ${nextQuestion(this.slots)}`, "question");
     }
-    if (this.complete()) return this.enterReadback("Here's what I have:");
+    if (this.complete()) return this.enterReadback("Here's what I have.", true);
     return this.say(`${acknowledgement(changed)} ${nextQuestion(this.slots)}`.trim(), "question");
   }
 
@@ -224,7 +224,7 @@ export class CallSession {
     if (invalidTable) return this.say(SAY.tableOutOfRange(this.o.maxTableNumber), "question");
     if (changed.length > 0) {
       this.emit("correction", { fields: changed.join(",") });
-      return this.enterReadback("Got it, I've updated that. Here's the new version:");
+      return this.enterReadback("Got it, I've updated that.");
     }
     const isYes = n.intent === "confirm" || (n.intent === "provide_info" && n.alsoConfirms);
     if (isYes) {
@@ -232,7 +232,7 @@ export class CallSession {
         // They talked over the read-back, so they may not have heard all of it.
         this.reReadDone = true;
         this.readbackInterrupted = false;
-        return this.enterReadback("Just to be sure, quick recap:", true);
+        return this.enterReadback("Just to be sure, quick recap.", false, true);
       }
       return this.tryCreate();
     }
@@ -339,13 +339,13 @@ export class CallSession {
     return this.slots.tableNo !== null && this.slots.issue !== null && this.slots.urgency !== null;
   }
 
-  private enterReadback(prefix: string, isRecap = false): Reply {
+  private enterReadback(lead: string, hint = false, isRecap = false): Reply {
     this.phase = "confirming";
     if (!isRecap) {
       this.readbackInterrupted = false;
       this.reReadDone = false;
     }
-    return this.say(readBack(this.slots, prefix), "readback");
+    return this.say(readBack(this.slots, lead, hint), "readback");
   }
 
   private currentQuestion(): string {

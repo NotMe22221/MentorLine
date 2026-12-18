@@ -96,7 +96,15 @@ The voice webhook returns:
 </Response>
 ```
 
-## 4. Smoke test
+## 4. Choose the phone voice (affects the "fitting voice" judging criterion)
+
+ConversationRelay speaks MentorLine's replies with the text-to-speech provider and voice in the TwiML.
+Leave `TTS_PROVIDER` and `TTS_VOICE` empty for Twilio's default, or set them to a provider and voice from
+Twilio's current ConversationRelay voice list (for example an ElevenLabs voice). Pick by ear on a real
+call: a calm, clear voice that reads numbers and ticket codes well. **UNTESTED:** no voice has been tried
+on a real call yet. Changing the voice may change Twilio's per-minute price; check before judging.
+
+## 5. Smoke test
 
 Then follow [REAL_CALL_TEST_CHECKLIST.md](REAL_CALL_TEST_CHECKLIST.md).
 

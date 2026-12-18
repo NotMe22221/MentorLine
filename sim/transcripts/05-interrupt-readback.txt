@@ -1,6 +1,6 @@
 # Caller talks over the read-back with "yes": MentorLine gives a short recap first.
 caller: table 15, our speech to text is returning empty strings, high priority
-expect: should i send this
+expect: should i send that
 !interrupt 20
 caller: yes yes
 expect: quick recap

@@ -30,6 +30,8 @@ export interface NluResult {
   /** The utterance also contains a plain yes ("yes, table 21 is right"). */
   alsoConfirms: boolean;
   engine: "claude" | "local";
+  /** True when a short, unambiguous reply ("yes", "no", "cancel") was answered locally without calling Claude. */
+  fastPath?: boolean;
   /** Set when Claude was configured but the local parser answered instead. */
   fallbackReason?: string;
 }

@@ -3,10 +3,10 @@
 expect: AI assistant
 caller: Hi, we're at table twelve, our Twilio webhook keeps returning a 403 and our demo is in twenty minutes
 expect: table 12
-expect: urgency: high
+expect: high urgency
 caller: No wait, not twelve, it's table twenty one
 expect: updated
-expect: table 21
+expect: table 21. your twilio webhook
 expect-ticket: none
 caller: Yes, that's right
 expect: your ticket code is

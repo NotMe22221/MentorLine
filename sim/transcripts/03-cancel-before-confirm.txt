@@ -1,6 +1,6 @@
 # Caller cancels during the read-back: nothing reaches the mentor queue.
 caller: table 7, our database migration is failing, it's urgent
-expect: should i send this
+expect: should i send that
 caller: actually never mind, we figured it out
 expect: nothing was sent
 expect-ticket: none

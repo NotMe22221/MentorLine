@@ -156,10 +156,10 @@ describe("ConversationRelay WebSocket", () => {
     const t = await FakeTwilio.connect(url, sign("wss://mentorline.test/twilio/relay"));
     t.send(setup("CA_fake_call_1"));
     let said = await t.say("We're at table twelve, our webhook keeps returning 403, our demo is in 20 minutes");
-    expect(said).toMatch(/table 12/);
+    expect(said).toMatch(/table 12/i);
     t.send({ type: "interrupt", utteranceUntilInterrupt: "Here's what I", durationUntilInterruptMs: 900 });
     said = await t.say("No wait, not twelve, it's table twenty one");
-    expect(said).toMatch(/updated.*table 21/);
+    expect(said).toMatch(/updated.*table 21/i);
     expect(store.list()).toHaveLength(0);
     said = await t.say("yes that's right");
     expect(said).toMatch(/ticket code is/);

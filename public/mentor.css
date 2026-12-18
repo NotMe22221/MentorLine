@@ -30,3 +30,12 @@ input { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-
 .login input { width: 100%; margin-bottom: 12px; }
 .error { color: var(--high); font-size: 14px; min-height: 20px; }
 label.toggle { font-size: 14px; color: var(--muted); }
+.summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.summary span { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 14px; color: var(--muted); }
+.summary b { color: var(--ink); font-size: 18px; margin-right: 4px; }
+.summary .hi b { color: var(--high); }
+tr.row-high td:first-child { box-shadow: inset 4px 0 0 var(--high); }
+tr.fresh td { animation: fresh 6s ease-out; }
+@keyframes fresh { from { background: #fef3c7; } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { tr.fresh td { animation: none; } }
+td:last-child { white-space: nowrap; } td:last-child button + button { margin-left: 6px; }

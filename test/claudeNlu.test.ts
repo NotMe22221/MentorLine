@@ -65,7 +65,7 @@ describe("Claude adapter (fake client)", () => {
     ] as const) {
       const { client } = fakeClient(() => { throw err; });
       const nlu = new ClaudeNlu({ model: "claude-opus-5-5", effort: "low", timeoutMs: 3000, maxTableNumber: 300, client });
-      const r = await nlu.interpret("yes", ctx);
+      const r = await nlu.interpret("yes, that all sounds good to me", ctx);
       expect(r).toMatchObject({ engine: "local", intent: "confirm", fallbackReason: reason });
     }
   });
@@ -73,12 +73,32 @@ describe("Claude adapter (fake client)", () => {
   it("falls back when output does not match the schema", async () => {
     const { client } = fakeClient(() => ok({ intent: "launch_rockets" }));
     const nlu = new ClaudeNlu({ model: "claude-opus-5-5", effort: "low", timeoutMs: 3000, maxTableNumber: 300, client });
-    expect((await nlu.interpret("yes", ctx)).fallbackReason).toBe("schema_mismatch");
+    expect((await nlu.interpret("yes, that all sounds good to me", ctx)).fallbackReason).toBe("schema_mismatch");
   });
 
   it("drops impossible table numbers and empty provide_info", async () => {
     const { client } = fakeClient(() => ok({ intent: "provide_info", table_number: -3, issue_summary: " ", urgency: null, also_confirms: true }));
     const nlu = new ClaudeNlu({ model: "claude-opus-5-5", effort: "low", timeoutMs: 3000, maxTableNumber: 300, client });
-    expect(await nlu.interpret("yes", ctx)).toMatchObject({ intent: "confirm", tableNo: null, issue: null });
+    expect(await nlu.interpret("yes, that all sounds good to me", ctx)).toMatchObject({ intent: "confirm", tableNo: null, issue: null });
+  });
+});
+
+describe("Claude adapter fast path", () => {
+  it("answers a bare yes, no or cancel locally without calling Claude", async () => {
+    const { client, calls } = fakeClient(() => ok({ intent: "unclear", table_number: null, issue_summary: null, urgency: null, also_confirms: false }));
+    const nlu = new ClaudeNlu({ model: "claude-opus-5-5", effort: "low", timeoutMs: 3000, maxTableNumber: 300, client });
+    expect(await nlu.interpret("Yes, that's right.", ctx)).toMatchObject({ intent: "confirm", engine: "local", fastPath: true });
+    expect(await nlu.interpret("Yes", ctx)).toMatchObject({ intent: "confirm", fastPath: true });
+    expect(await nlu.interpret("no thanks", ctx)).toMatchObject({ intent: "deny", fastPath: true });
+    expect(await nlu.interpret("never mind", ctx)).toMatchObject({ intent: "cancel", fastPath: true });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("still sends anything with more in it to Claude", async () => {
+    const { client, calls } = fakeClient(() => ok({ intent: "provide_info", table_number: 5, issue_summary: null, urgency: null, also_confirms: true }));
+    const nlu = new ClaudeNlu({ model: "claude-opus-5-5", effort: "low", timeoutMs: 3000, maxTableNumber: 300, client });
+    await nlu.interpret("yes but it's table 5", ctx);
+    await nlu.interpret("no, the issue is the database", ctx);
+    expect(calls).toHaveLength(2);
   });
 });

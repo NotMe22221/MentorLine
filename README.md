@@ -1,18 +1,36 @@
 # MentorLine
 
-**An inbound phone line that routes hackathon help requests to volunteer mentors.**
-Built for the [Twilio Voice AI Hackathon](https://twilio.devpost.com/), Track 1 (The Voice AI Agent).
+**Call, confirm, and a mentor comes to your table.**
 
-A participant calls the MentorLine number. An AI assistant says up front that it is AI, then asks for the
-table number, the issue and how urgent it is. The caller can correct anything ("no wait, not twelve, it's
-table twenty-one"). MentorLine reads the request back, and only after the caller says yes does it create
-**one** ticket and read out a short code like "Mike 4 7 2". Mentors see the queue live in a protected web
-page, claim a ticket and resolve it. The queue starts empty and fills only from real calls.
+MentorLine is a phone line for hackathon participants who are stuck. An AI voice assistant (Twilio
+ConversationRelay + Claude) takes the table number, the problem and how urgent it is, lets the caller
+correct anything, reads it back, and only after a "yes" puts **one** ticket in a live mentor queue.
+
+Built for the [Twilio Voice AI Hackathon](https://twilio.devpost.com/), Track 1 (The Voice AI Agent).
+MIT licensed.
+
+```text
+MentorLine  Hi, this is MentorLine, an automated AI assistant for hackathon help. […] What's your table number?
+Caller      Hi, we're at table twelve, our Twilio webhook keeps returning a 403 and our demo is in twenty minutes
+MentorLine  Here's what I have. Table 12. Your Twilio webhook keeps returning a 403. High urgency.
+            Should I send that to the mentors? Say yes, or tell me what to change.
+Caller      No wait, not twelve, it's table twenty one
+MentorLine  Got it, I've updated that. Table 21. Your Twilio webhook keeps returning a 403. High urgency.
+            Should I send that to the mentors?
+Caller      Yes, that's right
+MentorLine  Done. Your ticket code is Yankee 2 8 0. A mentor will come to table 21. Is there anything else?
+```
+<sub>Output of `npm run sim` (the transcript simulator, script 01), not a recording of a phone call. The
+ticket code is random on each run.</sub>
+
+| For callers | For mentors | Under the hood |
+|---|---|---|
+| Says it's AI up front · speak naturally, interrupt, correct anything · nothing is sent until you say yes · keypad for the table in a noisy hall | Live queue, most urgent first · waiting count and longest wait · claim and resolve in one click · passcode-protected | Claude labels each sentence, plain code decides · Twilio signatures checked on every request · no audio, caller numbers or transcripts stored |
 
 > **Status (2026-12-17):** the ticket logic, the simulator, the Twilio webhook/WebSocket code and the mentor
-> view pass **91 local tests**, and the production build ran a signed end-to-end call on localhost. **No real phone call has been made yet**, and the Claude adapter has not
-> called the live API (no keys exist yet). Every untested integration is listed in
-> [docs/INTEGRATION_STATUS.md](docs/INTEGRATION_STATUS.md).
+> view pass **94 local tests**, and the production build ran a signed end-to-end call on localhost.
+> **No real phone call has been made yet**, and the Claude adapter has not called the live API (no keys
+> exist yet). Every untested integration is listed in [docs/INTEGRATION_STATUS.md](docs/INTEGRATION_STATUS.md).
 
 ## Key dates (hackathon rules, read 2026-12-17)
 
@@ -43,7 +61,8 @@ page, claim a ticket and resolve it. The queue starts empty and fills only from 
 - **Claude labels, code decides.** Claude only turns each utterance into `{intent, table, issue, urgency}`
   (structured output, `claude-opus-5-5` at low effort by default). The state machine decides what to say,
   and a ticket can only be created from the confirmation step. If Claude is slow (4 s), refuses or errors,
-  the local parser answers instead, so a slow AI turn adds at most about 4 seconds.
+  the local parser answers instead, so a slow AI turn adds at most about 4 seconds. A bare "yes", "no"
+  or "cancel" skips the model call entirely, so the confirmation step answers without waiting for Claude.
 - **What the caller hears is fixed text** in [src/call/speech.ts](src/call/speech.ts): the AI disclosure, the
   read-back and the ticket code are always exact.
 - **One codebase for real and simulated calls.** The Twilio WebSocket handler and the transcript simulator

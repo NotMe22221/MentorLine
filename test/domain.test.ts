@@ -66,3 +66,13 @@ describe("config", () => {
     expect(w.join(" ")).toMatch(/https/);
   });
 });
+
+describe("read-back wording", () => {
+  it("says the caller's issue back to them in the second person", async () => {
+    const { issueForCaller, readBack } = await import("../src/call/speech.js");
+    expect(issueForCaller("our Twilio webhook keeps returning a 403.")).toBe("Your Twilio webhook keeps returning a 403");
+    expect(issueForCaller("I'm stuck on the API, we can't reach the US region")).toBe("You're stuck on the API, you can't reach the US region");
+    const text = readBack({ tableNo: 21, issue: "our webhook returns 403", urgency: "high" }, "Got it, I've updated that.", false);
+    expect(text).toBe("Got it, I've updated that. Table 21. Your webhook returns 403. High urgency. Should I send that to the mentors?");
+  });
+});
