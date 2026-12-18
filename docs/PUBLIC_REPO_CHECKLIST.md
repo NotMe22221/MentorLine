@@ -23,7 +23,7 @@ Do these yourself; nothing has been pushed or published.
       token, your phone number and your email. If a secret was ever committed, **rotate it** (deleting the
       commit is not enough)
 - [ ] No real participant names, phone numbers or issues in `sim/transcripts`, tests, screenshots or the video
-      (everything shipped is fictional)
+      (no sample data ships; test inputs live only in `test/` and `sim/transcripts/`)
 - [ ] Screenshots don't show the Twilio Console with account SIDs, tokens or billing
 
 ## Contents judges need

@@ -33,6 +33,12 @@ describe("project guards", () => {
     expect(all).not.toMatch(/claude-3|claude-2|sonnet-4-5|opus-4-1/);
   });
 
+  it("ships no sample data or seed step", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(Object.keys(pkg.scripts).join(" ")).not.toMatch(/seed|demo|fixture/i);
+    for (const f of source) expect(f.text, f.p).not.toMatch(/\bseed(Demo|Data)?\(|INSERT INTO tickets[^]*VALUES\s*\('/);
+  });
+
   it(".env.example has placeholders only", () => {
     const env = readFileSync(".env.example", "utf8");
     expect(env).not.toMatch(/sk-ant-[A-Za-z0-9]/);

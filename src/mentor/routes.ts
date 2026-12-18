@@ -38,14 +38,13 @@ const LOGIN_PAGE = page(`<form class="login" id="login-form">
 
 const QUEUE_PAGE = page(`<header><h1>MentorLine · Help queue</h1><span id="status" class="status">connecting…</span>
 <span class="spacer"></span>
-<label class="toggle"><input type="checkbox" id="show-sim" checked> show simulated</label>
 <input id="mentor-name" placeholder="Your name" maxlength="40" aria-label="Your name">
 <button id="logout">Sign out</button></header>
 <main>
-<p class="note" id="sim-note" hidden>Tickets marked SIMULATED come from the local transcript simulator or demo seed data, not from phone calls. REAL CALL tickets come from the Twilio phone line.</p>
+<p class="note" id="sim-note" hidden>Development mode: tickets marked SIMULATED come from the local transcript simulator, not from phone calls. Production never shows them.</p>
 <table><thead><tr><th>Code</th><th>Table</th><th>Issue</th><th>Urgency</th><th>Source</th><th>Age</th><th>Status</th><th></th></tr></thead>
 <tbody id="tickets"></tbody></table>
-<p class="empty" id="empty">No open help requests. New ones appear here live.</p>
+<p class="empty" id="empty">No open help requests. Requests from phone calls appear here as soon as the caller confirms.</p>
 </main>`);
 
 export function publicTicket(t: Ticket) {
@@ -66,6 +65,10 @@ export function publicTicket(t: Ticket) {
 export function registerMentorRoutes(app: FastifyInstance, deps: { config: AppConfig; store: TicketStore; clock: Clock }): void {
   const { config, store, clock } = deps;
   const limiter = new LoginLimiter();
+  // A second, global cap so rotating client addresses cannot be used to keep guessing.
+  const globalLimiter = new LoginLimiter(30, 60_000);
+  /** Production never shows simulator tickets; development shows them only with SHOW_SIMULATED_TICKETS=true. */
+  const visible = (t: Ticket) => t.source === "phone" || config.showSimulatedTickets;
   const secureCookie = Boolean(config.publicBaseUrl?.startsWith("https://"));
   const css = readFileSync(join(PUBLIC_DIR, "mentor.css"), "utf8");
   const js = readFileSync(join(PUBLIC_DIR, "mentor.js"), "utf8");
@@ -86,7 +89,8 @@ export function registerMentorRoutes(app: FastifyInstance, deps: { config: AppCo
   app.post("/mentor/login", async (req, reply) => {
     if (!mentorReady(config)) return unavailable(reply);
     if (!csrfOk(req)) return reply.code(403).send({ error: "missing header" });
-    if (!limiter.allow(req.ip, clock().getTime())) return reply.code(429).send({ error: "too many attempts" });
+    const now = clock().getTime();
+    if (!globalLimiter.allow("all", now) || !limiter.allow(req.ip, now)) return reply.code(429).send({ error: "too many attempts" });
     const passcode = (req.body as { passcode?: unknown } | undefined)?.passcode;
     if (!passcodeMatches(passcode, config.mentorPasscode!)) return reply.code(401).send({ error: "wrong passcode" });
     reply.header("set-cookie", sessionCookie(issueToken(config.sessionSecret!, clock()), secureCookie));
@@ -107,7 +111,9 @@ export function registerMentorRoutes(app: FastifyInstance, deps: { config: AppCo
     reply.header("cache-control", "no-store");
   });
 
-  app.get("/mentor/api/tickets", async () => ({ tickets: store.list().map(publicTicket) }));
+  app.get("/mentor/api/tickets", async () => ({
+    tickets: store.list(config.showSimulatedTickets ? {} : { source: "phone" }).map(publicTicket),
+  }));
 
   app.get("/mentor/api/stream", (req, reply) => {
     reply.hijack();
@@ -117,9 +123,11 @@ export function registerMentorRoutes(app: FastifyInstance, deps: { config: AppCo
       "cache-control": "no-store",
       connection: "keep-alive",
       "x-content-type-options": "nosniff",
+      // Stops reverse proxies from buffering the event stream.
+      "x-accel-buffering": "no",
     });
     res.write(": connected\n\n");
-    const onChange = (t: Ticket) => res.write(`event: ticket\ndata: ${JSON.stringify(publicTicket(t))}\n\n`);
+    const onChange = (t: Ticket) => visible(t) && res.write(`event: ticket\ndata: ${JSON.stringify(publicTicket(t))}\n\n`);
     store.on("change", onChange);
     const heartbeat = setInterval(() => res.write(": ping\n\n"), 25000);
     req.raw.on("close", () => {
@@ -135,6 +143,8 @@ export function registerMentorRoutes(app: FastifyInstance, deps: { config: AppCo
       if (!isTicketCode(code)) return reply.code(400).send({ error: "bad ticket code" });
       const mentor = cleanMentorName((req.body as { mentor?: unknown } | undefined)?.mentor);
       if (!mentor) return reply.code(400).send({ error: "type your name first" });
+      const existing = store.get(code);
+      if (!existing || !visible(existing)) return reply.code(404).send({ error: "no such ticket" });
       const res = action === "claim" ? store.claim(code, mentor) : store.resolve(code, mentor);
       if (res.ok) return { ticket: publicTicket(res.ticket) };
       if (res.reason === "not_found") return reply.code(404).send({ error: "no such ticket" });

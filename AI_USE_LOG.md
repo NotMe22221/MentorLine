@@ -9,6 +9,7 @@ MentorLine uses AI in two ways: in the product (Claude labels what callers say) 
 | 2026-12-17 | Claude Code | Took current Claude model ids and API usage (structured output, effort, refusal fallback) from the bundled claude-api skill | Confirm `fallbacks: "default"` and the schema on the first live API call |
 | 2026-12-17 | Claude Code | Wrote the TypeScript server, call state machine, local parser, Claude adapter, SQLite store, mentor view, transcript simulator, 9 scenario scripts and 86 tests; ran them locally (all passing) | Review the code; run a real call |
 | 2026-12-17 | Claude Code | Wrote README, hosting guide, real-call checklist, public-repo checklist, architecture notes and the video script draft; labelled every untested integration | Edit the wording into your own voice for the Devpost description |
+| 2026-12-17 | Claude Code | Pre-submission review: removed the demo seed script so no sample data ships; hid simulator tickets from the production queue; made the server read `.env` (it didn't, although the README said so); stopped trusting proxy headers by default; added a global login rate limit; re-read the official rules and wrote SUBMISSION_CHECKLIST.md and KEY_FUNCTIONS.md; ran a signed end-to-end call against the production build on localhost (91 tests passing) | Check each fix on the real host |
 
 Not done by AI: no accounts created, no numbers bought, no calls placed, no money spent, nothing
 published or pushed. No real secrets were used; tests use fake tokens.

@@ -12,7 +12,9 @@ import { ScriptError, SimulatedCall, runScript } from "./harness.js";
  *   npm run sim                              run every script in sim/transcripts
  *   npm run sim -- sim/transcripts/01-live-correction.txt
  *   npm run sim -- --interactive             type caller lines yourself
- *   add --db ./data/mentorline.db            to write the SIMULATED tickets where the mentor view can see them
+ *   add --db ./data/dev.db                   development only: write SIMULATED tickets to a database. A local
+ *                                            server shows them only with SHOW_SIMULATED_TICKETS=true and NODE_ENV
+ *                                            not "production"; refused outright when NODE_ENV=production.
  *
  * Always uses the local parser (no network). Tickets are stored with source = "simulated".
  */
@@ -22,6 +24,11 @@ async function main(): Promise<void> {
   const dbIdx = args.indexOf("--db");
   const dbPath = dbIdx >= 0 ? (args[dbIdx + 1] ?? ":memory:") : ":memory:";
   const rest = dbIdx >= 0 ? args.filter((_, i) => i !== dbIdx && i !== dbIdx + 1) : args;
+  if (dbPath !== ":memory:" && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    console.error("Refusing --db with NODE_ENV=production: the simulator is a development and test tool only.");
+    process.exitCode = 1;
+    return;
+  }
   const store = new TicketStore(dbPath);
   console.log(SIMULATED_BANNER);
   console.log(`Ticket store: ${dbPath === ":memory:" ? "in-memory (discarded at exit)" : dbPath}\n`);

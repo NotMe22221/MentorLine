@@ -21,7 +21,6 @@
   const emptyEl = document.getElementById("empty");
   const statusEl = document.getElementById("status");
   const nameInput = document.getElementById("mentor-name");
-  const showSim = document.getElementById("show-sim");
   const simNote = document.getElementById("sim-note");
   const tickets = new Map();
   const URG = { high: 0, medium: 1, low: 2 };
@@ -29,7 +28,6 @@
 
   nameInput.value = localStorage.getItem("mentorName") || "";
   nameInput.addEventListener("change", () => localStorage.setItem("mentorName", nameInput.value.trim()));
-  showSim.addEventListener("change", render);
   document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/mentor/logout", { method: "POST", headers: CSRF, body: "{}" });
     location.reload();
@@ -67,7 +65,6 @@
   function render() {
     const rows = [...tickets.values()]
       .filter((t) => t.status === "open" || t.status === "claimed")
-      .filter((t) => showSim.checked || t.source !== "simulated")
       .sort((a, b) => ST[a.status] - ST[b.status] || URG[a.urgency] - URG[b.urgency] || a.createdAt.localeCompare(b.createdAt));
     simNote.hidden = ![...tickets.values()].some((t) => t.source === "simulated");
     tbody.replaceChildren();

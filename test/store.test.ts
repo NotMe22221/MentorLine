@@ -52,3 +52,15 @@ describe("ticket store", () => {
     expect(s.countCallEnds()).toBe(1);
   });
 });
+
+describe("source separation", () => {
+  it("never mixes simulated and real tickets in lists or duplicate checks", () => {
+    const store = new TicketStore(":memory:");
+    store.createFromCall({ callKey: "p", tableNo: 9, issue: "Real", urgency: "high", source: "phone" });
+    store.createFromCall({ callKey: "s", tableNo: 9, issue: "Sim", urgency: "low", source: "simulated" });
+    expect(store.list({ source: "phone" }).map((t) => t.issue)).toEqual(["Real"]);
+    expect(store.openTicketsForTable(9, "phone").map((t) => t.issue)).toEqual(["Real"]);
+    expect(store.openTicketsForTable(9, "simulated").map((t) => t.issue)).toEqual(["Sim"]);
+    store.close();
+  });
+});

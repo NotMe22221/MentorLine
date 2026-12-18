@@ -32,7 +32,8 @@ export async function buildApp(deps: AppDeps): Promise<{ app: FastifyInstance; r
   const app = Fastify({
     logger: deps.logger === false ? false : { redact: ["req.headers.cookie", 'req.headers["x-twilio-signature"]'] },
     bodyLimit: 64 * 1024,
-    trustProxy: true,
+    // Only trust X-Forwarded-For when deployed behind a proxy you control (TRUST_PROXY=true).
+    trustProxy: config.trustProxy,
   });
   await app.register(formbody);
   await app.register(websocket, { options: { maxPayload: 64 * 1024 } });

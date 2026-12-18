@@ -1,6 +1,6 @@
 export type Urgency = "low" | "medium" | "high";
 export type TicketStatus = "open" | "claimed" | "resolved" | "cancelled";
-/** "phone" = a real Twilio call; "simulated" = the local transcript simulator or demo seed. Never mixed. */
+/** "phone" = a real Twilio call; "simulated" = the local transcript simulator (a developer/test tool). Never mixed. */
 export type TicketSource = "phone" | "simulated";
 
 export interface Ticket {

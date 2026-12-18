@@ -294,7 +294,7 @@ export class CallSession {
     const { tableNo, issue, urgency } = this.slots;
     if (tableNo === null || issue === null || urgency === null) return this.say(nextQuestion(this.slots), "question");
     if (!this.duplicateResolved) {
-      const others = this.o.store.openTicketsForTable(tableNo).filter((t) => t.code !== this.ticket?.code);
+      const others = this.o.store.openTicketsForTable(tableNo, this.o.source).filter((t) => t.code !== this.ticket?.code);
       const existing = others[others.length - 1];
       if (existing && !this.o.store.findByCallKey(this.o.callKey)) {
         this.duplicateOf = existing;

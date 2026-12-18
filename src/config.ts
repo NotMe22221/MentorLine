@@ -28,6 +28,15 @@ export interface AppConfig {
   ttsProvider: string | null;
   ttsVoice: string | null;
   language: string;
+  /** NODE_ENV=production. */
+  production: boolean;
+  /**
+   * Developer-only: show tickets from the transcript simulator in the mentor queue.
+   * Needs SHOW_SIMULATED_TICKETS=true AND a non-production NODE_ENV. Always false in production.
+   */
+  showSimulatedTickets: boolean;
+  /** Trust X-Forwarded-For (set when running behind your host's HTTPS proxy). */
+  trustProxy: boolean;
 }
 
 /** Current default Claude model id (from the claude-api skill, cached 2026-11-03). */
@@ -50,6 +59,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const effort = (env.CLAUDE_EFFORT ?? "low").trim().toLowerCase();
   const base = str(env.PUBLIC_BASE_URL)?.replace(/\/+$/, "") ?? null;
   const callMaxSeconds = int(env.CALL_MAX_SECONDS, 180, 30, 900);
+  const production = (env.NODE_ENV ?? "").trim().toLowerCase() === "production";
   return {
     port: int(env.PORT, 3000, 1, 65535),
     host: str(env.HOST) ?? "0.0.0.0",
@@ -70,6 +80,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     ttsProvider: str(env.TTS_PROVIDER),
     ttsVoice: str(env.TTS_VOICE),
     language: str(env.LANGUAGE) ?? "en-US",
+    production,
+    showSimulatedTickets: !production && (env.SHOW_SIMULATED_TICKETS ?? "").trim().toLowerCase() === "true",
+    trustProxy: (env.TRUST_PROXY ?? "").trim().toLowerCase() === "true",
   };
 }
 
@@ -81,6 +94,7 @@ export function configWarnings(c: AppConfig): string[] {
   if (!c.twilioAuthToken) w.push("TWILIO_AUTH_TOKEN is not set: Twilio routes answer 503 (signature validation is never skipped).");
   if (!c.mentorPasscode || c.mentorPasscode.length < 12) w.push("MENTOR_PASSCODE missing or shorter than 12 characters: mentor view answers 503.");
   if (!c.sessionSecret || c.sessionSecret.length < 32) w.push("SESSION_SECRET missing or shorter than 32 characters: mentor view answers 503.");
+  if (c.showSimulatedTickets) w.push("SHOW_SIMULATED_TICKETS=true: simulator tickets are visible in the mentor queue (development only; ignored when NODE_ENV=production).");
   if (c.nluMode === "claude" && !c.anthropicKeyPresent) w.push("NLU_MODE=claude but ANTHROPIC_API_KEY is not set: every turn will fall back to the local parser.");
   return w;
 }

@@ -59,6 +59,15 @@ Copy `.env.example`. The required values for real calls:
 | `MENTOR_PASSCODE` | You choose: 12+ characters, shared with mentors in person |
 | `SESSION_SECRET` | 32+ random characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `ANTHROPIC_API_KEY` | Claude Console API key, set as a host secret. Leave empty to use the local parser only |
+| `NODE_ENV` | `production`. Simulator tickets are then never shown, and the simulator can't write to a database file |
+| `TRUST_PROXY` | `true` behind your host's HTTPS proxy or a tunnel, so the login rate limit sees real client addresses; `false` if the server faces the internet directly |
+
+The server reads `.env` from its working folder at startup (or the file named by `ENV_FILE`). Variables
+set in the host's settings take priority over the file. The startup log line `MentorLine starting` shows
+`"production":true` and which env file was used.
+
+**The queue starts empty.** There is no sample data and no seed step. Tickets appear only after a caller
+confirms on a real call.
 
 **Claude on your own machine:** you can skip the key and run `ant auth login` (browser sign-in to a Claude
 Console account), then set `NLU_MODE=claude`, since auto mode looks for `ANTHROPIC_API_KEY`. Or set

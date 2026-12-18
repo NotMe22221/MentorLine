@@ -51,14 +51,17 @@ describe("mentor view", () => {
   it("lists tickets with their source and lets a mentor claim then resolve", async () => {
     const { app, store } = await makeApp();
     const real = store.createFromCall({ callKey: "a", tableNo: 4, issue: "Webhook 403", urgency: "high", source: "phone" }).ticket;
-    store.createFromCall({ callKey: "b", tableNo: 7, issue: "Demo seed", urgency: "low", source: "simulated" });
+    const sim = store.createFromCall({ callKey: "b", tableNo: 7, issue: "Simulator test", urgency: "low", source: "simulated" }).ticket;
     const cookie = await login(app);
 
     const list = await app.inject({ url: "/mentor/api/tickets", headers: { cookie } });
     expect(list.headers["cache-control"]).toBe("no-store");
     const tickets = list.json().tickets;
-    expect(tickets.map((t: any) => t.source).sort()).toEqual(["phone", "simulated"]);
+    // Simulator tickets are hidden unless explicitly enabled for development.
+    expect(tickets.map((t: any) => t.source)).toEqual(["phone"]);
     expect(Object.keys(tickets[0])).not.toContain("callKey");
+    const hiddenClaim = await app.inject({ method: "POST", url: `/mentor/api/tickets/${sim.code}/claim`, headers: { ...H, cookie }, payload: { mentor: "Ada" } });
+    expect(hiddenClaim.statusCode).toBe(404);
 
     const noCsrf = await app.inject({ method: "POST", url: `/mentor/api/tickets/${real.code}/claim`, headers: { cookie, "content-type": "application/json" }, payload: { mentor: "Ada" } });
     expect(noCsrf.statusCode).toBe(403);
@@ -73,6 +76,20 @@ describe("mentor view", () => {
     expect(resolve.json().ticket.status).toBe("resolved");
     const bad = await app.inject({ method: "POST", url: `/mentor/api/tickets/not-a-code/claim`, headers: { ...H, cookie }, payload: { mentor: "Ada" } });
     expect(bad.statusCode).toBe(400);
+  });
+
+  it("starts with an empty queue on a fresh database", async () => {
+    const { app } = await makeApp();
+    const cookie = await login(app);
+    expect((await app.inject({ url: "/mentor/api/tickets", headers: { cookie } })).json().tickets).toEqual([]);
+  });
+
+  it("shows simulator tickets only when enabled for development", async () => {
+    const { app, store } = await makeApp({ showSimulatedTickets: true });
+    store.createFromCall({ callKey: "b", tableNo: 7, issue: "Simulator test", urgency: "low", source: "simulated" });
+    const cookie = await login(app);
+    const tickets = (await app.inject({ url: "/mentor/api/tickets", headers: { cookie } })).json().tickets;
+    expect(tickets.map((t: any) => t.source)).toEqual(["simulated"]);
   });
 
   it("serves the queue page with labels for simulated tickets once signed in", async () => {

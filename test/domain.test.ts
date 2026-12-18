@@ -54,6 +54,13 @@ describe("config", () => {
     expect(w.join(" ")).toMatch(/TWILIO_AUTH_TOKEN/);
     expect(w.join(" ")).not.toContain("tiny-pass");
   });
+  it("never shows simulator tickets in production", () => {
+    expect(loadConfig({}).showSimulatedTickets).toBe(false);
+    expect(loadConfig({ SHOW_SIMULATED_TICKETS: "true" }).showSimulatedTickets).toBe(true);
+    expect(loadConfig({ SHOW_SIMULATED_TICKETS: "true", NODE_ENV: "production" }).showSimulatedTickets).toBe(false);
+    expect(loadConfig({}).trustProxy).toBe(false);
+  });
+
   it("rejects a non-https public URL for Twilio", () => {
     const w = configWarnings(loadConfig({ PUBLIC_BASE_URL: "http://plain.test", TWILIO_AUTH_TOKEN: "x" }));
     expect(w.join(" ")).toMatch(/https/);

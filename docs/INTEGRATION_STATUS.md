@@ -1,7 +1,7 @@
 # Integration status
 
 Last updated 2026-12-17. "Tested locally" means automated tests in this repo pass on Node 24
-(`npm test`: 86 tests). Nothing below has touched a real Twilio account, a real phone line or the live
+(`npm test`: 91 tests). Nothing below has touched a real Twilio account, a real phone line or the live
 Claude API.
 
 | Integration | Status | What is verified | What is not |
@@ -17,8 +17,8 @@ Claude API.
 | Ending a call with `end` after the goodbye | **UNTESTED: real Twilio** | `end` is sent after an estimated speaking delay | Whether the delay is long enough that the goodbye isn't cut off |
 | Interruption behaviour | **PARTLY TESTED** | Read-back interrupt forces a recap before a yes counts | How Twilio reports `utteranceUntilInterrupt` on real calls |
 | Keypad (DTMF) table entry | **UNTESTED: real Twilio** | Digits + `#` handled locally | Real DTMF events |
-| HTTPS + WSS hosting | **UNTESTED** | Server boots and answers `/health` locally | Any real host, TLS, proxy WebSocket upgrade |
-| Mentor view (login, live queue, claim, resolve) | **TESTED LOCALLY** | API tests + a manual browser check on localhost with simulated tickets | Several mentors at once over the internet; `Secure` cookie behind your host's proxy |
+| HTTPS + WSS hosting | **UNTESTED** | Production build (`NODE_ENV=production`) on a fresh database ran a signed end-to-end call on localhost over real HTTP and WebSocket connections: empty queue at start, 403 unsigned, correction, one phone ticket, claim, resolve | Any real host, TLS, proxy WebSocket upgrade |
+| Mentor view (login, live queue, claim, resolve) | **TESTED LOCALLY** | API tests + a manual browser check on localhost; production hides simulator tickets (tested) | Several mentors at once over the internet; `Secure` cookie behind your host's proxy |
 | **Phone access for judges** | **UNTESTED / NOT SET UP** | Nothing. No number has been bought and no account exists | A number judges can call, kept working through Feb 16, 2027 (see the cost note in SETUP_HOSTING.md) |
 | Voice (TTS provider and voice) | **UNTESTED** | Defaults left to Twilio (`TTS_PROVIDER`/`TTS_VOICE` optional) | How it sounds |
 

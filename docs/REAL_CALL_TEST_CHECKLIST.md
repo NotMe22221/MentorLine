@@ -1,8 +1,12 @@
 # Real-call test checklist
 
 Run this after [SETUP_HOSTING.md](SETUP_HOSTING.md), from your own phone, to your own MentorLine number.
-Use **fictional** details on every call (made-up table numbers and issues). Inbound only: MentorLine never
-dials out.
+Say made-up test details on these calls (any table number and issue), never another person's information.
+These are real tickets in your real queue, so resolve them when you're done (see the last section).
+Inbound only: MentorLine never dials out.
+
+- [ ] Before the first call: `/health` shows `"twilioConfigured":true`, and the mentor queue is **empty**
+      (a fresh database has no tickets; there is no sample data)
 
 Write the date, result and any fix next to each item, and update
 [INTEGRATION_STATUS.md](INTEGRATION_STATUS.md) when a row moves from UNTESTED to TESTED.
@@ -29,7 +33,7 @@ Write the date, result and any fix next to each item, and update
 - [ ] Read-back says table 12, the issue, urgency high
 - [ ] Say: "No wait, not twelve, it's table twenty-one". You hear "I've updated that", then table 21
 - [ ] The mentor view shows **nothing yet**
-- [ ] Say "Yes". You hear a code like "Mike 4 7 2"; the ticket appears live with a **REAL CALL** badge
+- [ ] Say "Yes". You hear a code (a NATO letter word and three digits); the ticket appears live with a **REAL CALL** badge
 - [ ] Say "That's all". You hear the whole goodbye before the call ends (if it's cut off, raise the delay in `defaultEndDelayMs`)
 - [ ] Logs show `twilio_session_ended` with status `ended`
 
@@ -90,3 +94,11 @@ Write the date, result and any fix next to each item, and update
 - [ ] Testing instructions for judges: the number, a sample thing to say, and that the call works without any login.
       If judges should also see the mentor queue, the rules require login details in the testing instructions:
       set a passcode used only for judging, and change it after Feb 16, 2027
+
+## Before judging
+
+- [ ] Resolve every ticket left over from your own test calls and the video recording, so the queue judges
+      see shows only their own calls
+- [ ] The server runs with `NODE_ENV=production` (startup log shows `"production":true`), so no simulator
+      ticket can appear
+- [ ] One final call from a phone that isn't yours (a friend's), to check the number works for someone else

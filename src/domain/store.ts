@@ -151,19 +151,25 @@ export class TicketStore extends EventEmitter {
     throw new Error("could not allocate a unique ticket code");
   }
 
-  openTicketsForTable(tableNo: number): Ticket[] {
+  /** Open tickets for a table from the same source, so a simulated session never sees real tickets and vice versa. */
+  openTicketsForTable(tableNo: number, source: TicketSource): Ticket[] {
     const rows = this.db
-      .prepare("SELECT * FROM tickets WHERE table_no = ? AND status IN ('open','claimed') ORDER BY id")
-      .all(tableNo) as unknown as TicketRow[];
+      .prepare("SELECT * FROM tickets WHERE table_no = ? AND source = ? AND status IN ('open','claimed') ORDER BY id")
+      .all(tableNo, source) as unknown as TicketRow[];
     return rows.map(toTicket);
   }
 
-  list(opts: { includeClosed?: boolean; limit?: number } = {}): Ticket[] {
+  list(opts: { includeClosed?: boolean; limit?: number; source?: TicketSource } = {}): Ticket[] {
     const limit = Math.min(Math.max(opts.limit ?? 200, 1), 1000);
-    const sql = opts.includeClosed
-      ? "SELECT * FROM tickets ORDER BY id DESC LIMIT ?"
-      : "SELECT * FROM tickets WHERE status IN ('open','claimed') ORDER BY id DESC LIMIT ?";
-    return (this.db.prepare(sql).all(limit) as unknown as TicketRow[]).map(toTicket);
+    const where: string[] = [];
+    const args: Array<string | number> = [];
+    if (!opts.includeClosed) where.push("status IN ('open','claimed')");
+    if (opts.source) {
+      where.push("source = ?");
+      args.push(opts.source);
+    }
+    const sql = `SELECT * FROM tickets ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY id DESC LIMIT ?`;
+    return (this.db.prepare(sql).all(...args, limit) as unknown as TicketRow[]).map(toTicket);
   }
 
   claim(code: string, mentor: string): TransitionResult {
