@@ -1,0 +1,10 @@
+# Noisy hall: the caller types the table number on the keypad.
+caller: um
+expect: didn't catch
+!dtmf 1 1 8 #
+expect: what do you need help with
+caller: our docker container can't reach the database
+caller: low priority
+expect: table 118
+caller: correct
+expect-ticket: 1

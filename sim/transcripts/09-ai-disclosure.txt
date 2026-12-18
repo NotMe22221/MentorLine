@@ -1,0 +1,7 @@
+# The caller asks whether this is a person.
+caller: wait, am I talking to a real person?
+expect: not a person
+caller: okay, table 30, we need help with our OAuth login redirect, it's urgent
+expect: should i send this
+caller: sounds good
+expect-ticket: 1

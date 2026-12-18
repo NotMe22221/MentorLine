@@ -1,0 +1,8 @@
+# The call runs long: a warning, then the hard limit ends it without a ticket.
+caller: table 20
+!advance 150
+caller: our model keeps timing out
+expect: 30 seconds left
+!timeout
+expect: time limit
+expect-ticket: none

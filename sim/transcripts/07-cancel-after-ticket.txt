@@ -1,0 +1,8 @@
+# Ticket created, then the caller cancels it on the same call.
+caller: table 9, help with GitHub merge conflicts, medium
+caller: yes
+expect: ticket code
+caller: actually cancel my request
+expect: do you want me to cancel ticket
+caller: yes
+expect: is cancelled
